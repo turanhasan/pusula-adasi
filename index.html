@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Code with Lina: Pusula Adası</title>
+<link rel="stylesheet" href="oyun.css">
+</head>
+<body>
+
+<!-- ============ GİRİŞ EKRANI ============ -->
+<section class="ekran giris" id="giris">
+  <div class="g-arka"><img src="img/kapak.jpg" alt=""></div>
+  <div class="g-isik"></div>
+  <canvas class="g-parilti" id="g-parilti"></canvas>
+  <div class="g-martilar"><i></i><i></i><i></i></div>
+  <div class="g-baslik">
+    <div class="g-amblem">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <radialGradient id="pir" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#d9a441"/><stop offset="1" stop-color="#8a5a1c"/></radialGradient>
+          <radialGradient id="cam" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fffdf3"/><stop offset="1" stop-color="#efe1bf"/></radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="96" fill="url(#pir)" stroke="#5c3a12" stroke-width="4"/>
+        <circle cx="100" cy="100" r="78" fill="url(#cam)" stroke="#8a5a1c" stroke-width="3"/>
+        <g class="g-gul" fill="none" stroke="#a2652a" stroke-width="2">
+          <circle cx="100" cy="100" r="60" stroke-dasharray="3 6"/>
+          <path d="M100 30 108 92 170 100 108 108 100 170 92 108 30 100 92 92Z" fill="#e8d3a2"/>
+        </g>
+        <g class="g-harf" font-family="Georgia,serif" font-weight="700" font-size="17" fill="#5c3a12" text-anchor="middle">
+          <text x="100" y="40">K</text><text x="164" y="106">D</text><text x="100" y="174">G</text><text x="36" y="106">B</text>
+        </g>
+        <g class="g-igne"><path d="M100 36 110 100 100 112 90 100Z" fill="#c8402e"/><path d="M100 164 110 100 100 88 90 100Z" fill="#2c6d79"/><circle cx="100" cy="100" r="7" fill="#ffe9a8" stroke="#5c3a12" stroke-width="2"/></g>
+      </svg>
+    </div>
+    <div class="g-yazi">
+      <div class="g-ust">Code with Lina</div>
+      <h1 class="g-ad"><span>P</span><span>u</span><span>s</span><span>u</span><span>l</span><span>a</span><span class="bosluk"> </span><span>A</span><span>d</span><span>a</span><span>s</span><span>ı</span></h1>
+      <div class="g-alt">Tosi'yi kodla, adanın sırrını çöz!</div>
+    </div>
+  </div>
+  <img class="g-lina" src="img/lina-boy.png" alt="">
+  <img class="g-tosi" src="img/tosi-yan.png" alt="">
+  <img class="g-kiskac" id="g-kiskac" src="img/kiskac.png" alt="">
+  <div class="g-dugmeler">
+    <button class="gd ana" id="g-oyna">▶ Oyna</button>
+    <button class="gd" id="g-film">🎬 Hikâyeyi izle</button>
+    <button class="gd" id="g-harita">🗺️ Ada haritası</button>
+  </div>
+  <div class="g-kose">
+    <button class="yuvar" id="g-ses" title="Ses">🔊</button>
+    <button class="yuvar" id="g-sifirla" title="Yeni oyun">↺</button>
+  </div>
+  <div class="g-perde" id="g-perde"></div>
+</section>
+
+<!-- ============ HİKÂYE FİLMİ ============ -->
+<section class="ekran film" id="film" hidden>
+  <div class="f-sahne" id="f-sahne"></div>
+  <canvas class="f-efekt" id="f-efekt"></canvas>
+  <div class="f-simsek" id="f-simsek"></div>
+  <div class="f-bant ust"></div><div class="f-bant alt"></div>
+  <div class="f-yazi" id="f-yazi"><span class="f-kim" id="f-kim"></span><p id="f-metin"></p><span class="f-ileri">dokun ›</span></div>
+  <div class="f-ilerleme" id="f-ilerleme"></div>
+  <button class="f-atla" id="f-atla">Atla ⏭</button>
+</section>
+
+<!-- ============ ADA HARİTASI ============ -->
+<section class="ekran harita" id="harita" hidden>
+  <div class="h-kagit">
+    <img class="h-resim" src="img/harita.jpg" alt="">
+    <svg class="h-yol" id="h-yol" viewBox="0 0 1600 900" preserveAspectRatio="none"></svg>
+    <div id="h-pinler"></div>
+  </div>
+  <header class="h-bas">
+    <button class="yuvar" id="h-geri" title="Giriş">⌂</button>
+    <div><div class="h-ust">Code with Lina</div><h2>Pusula Adası</h2></div>
+    <div class="h-pusula" id="h-pusula" title="Toplanan pusula parçaları"></div>
+  </header>
+  <div class="h-kart" id="h-kart" hidden></div>
+</section>
+
+<!-- ============ OYUN ============ -->
+<section class="ekran oyun" id="oyun" hidden>
+  <aside class="defter">
+    <header class="d-bas">
+      <div class="d-ust"><button class="mini" id="o-harita" title="Ada haritası">🗺️</button><span id="o-bolge">Sahil</span><button class="mini" id="o-ses" title="Ses">🔊</button><button class="mini" id="o-hiz" title="Hız">🐢</button></div>
+      <h1 id="lv-ad"></h1>
+    </header>
+    <div class="d-gorev" id="gorev"></div>
+    <section class="d-blok">
+      <h2>Kartlar</h2>
+      <div class="kartlar" id="palet"></div>
+    </section>
+    <section class="d-blok prog-blok">
+      <h2>Tosi'nin programı <span class="sayac" id="sayac"></span></h2>
+      <ol class="prog" id="prog"></ol>
+    </section>
+    <div class="dugmeler">
+      <button class="dg calis" id="calis">▶ Çalıştır</button>
+      <button class="dg ipucu" id="ipucu" title="İpucu" hidden>💡</button>
+      <button class="dg bastan" id="bastan" title="Programı temizle">↺</button>
+    </div>
+    <div class="devam" id="devam" hidden>
+      <div class="yildizlar" id="devam-yildiz"></div>
+      <p id="devam-yazi"></p>
+      <div class="dugmeler"><button class="dg bastan" id="devam-tekrar" title="Tekrar dene">↺</button><button class="dg calis" id="devam-git">Yola devam ▶</button></div>
+    </div>
+    <div class="lina">
+      <img src="img/lina.png" alt="">
+      <p class="balon" id="lina-balon"></p>
+    </div>
+  </aside>
+  <main class="sahne-kutu" id="sahne-kutu">
+    <div class="sahne" id="sahne">
+      <img class="zemin" id="zemin" src="" alt="">
+      <div id="katman"></div>
+    </div>
+    <div class="enerji" id="enerji" title="Tosi'nin pili: deniz camları"><img src="img/deniz-cami.png" alt=""><div class="e-bar"><i id="e-dolu"></i></div><b id="e-sayi"></b></div>
+    <nav class="bolumler" id="bolumler"></nav>
+    <div class="telsiz" id="telsiz" hidden><img src="img/baba.png" alt=""><div><b>Baba · telsiz</b><p id="telsiz-yazi"></p></div></div>
+    <div class="el" id="el" hidden>👆</div>
+  </main>
+</section>
+
+<!-- ============ ÖDÜL ============ -->
+<div class="perde odul" id="odul" hidden>
+  <div class="o-isik"></div>
+  <img class="o-parca" src="img/parca.png" alt="">
+  <h2 id="odul-ad">Kuzey parçası</h2>
+  <p id="odul-yazi"></p>
+  <button class="dg calis buyuk" id="odul-tamam">Devam ▶</button>
+</div>
+
+<script src="js/veri.js"></script>
+<script src="js/duzen.js"></script>
+<script src="js/yol.js"></script>
+<script src="js/ses.js"></script>
+<script src="js/film.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/ekranlar.js"></script>
+</body>
+</html>
