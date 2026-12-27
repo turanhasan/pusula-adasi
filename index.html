@@ -9,6 +9,42 @@
 </head>
 <body>
 
+<!-- ============ KAPI: dokun → YaHaTu Game Studio → giriş ============ -->
+<section class="kapi" id="kapi" hidden>
+  <div class="kapi-dokun" id="kapi-dokun">
+    <div class="kapi-pusula"><i></i></div>
+    <div class="kapi-ad">Code with Lina · Pusula Adası</div>
+    <button class="kapi-dugme">▶ Dokun ve başla</button>
+    <div class="kapi-not">🔊 Sesi açmayı unutma</div>
+  </div>
+  <template id="studio-sablon">
+    <div class="studio" role="img" aria-label="YaHaTu Game Studio">
+      <svg class="studio-mark" viewBox="170 210 960 731" aria-hidden="true">
+        <defs>
+          <linearGradient id="yht-renk" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="860" y2="0">
+            <stop offset="0" stop-color="#FFA94D"/><stop offset=".27" stop-color="#FF8787"/><stop offset=".42" stop-color="#F783AC"/>
+            <stop offset=".62" stop-color="#B197FC"/><stop offset=".8" stop-color="#66D9E8"/><stop offset="1" stop-color="#63E6BE"/>
+          </linearGradient>
+          <linearGradient id="pad-renk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#66D9E8"/><stop offset="1" stop-color="#63E6BE"/></linearGradient>
+        </defs>
+        <path class="yht" style="--len:511;--d:0.35s;--t:0.35s" d="M205 470V575Q205 675 290 675Q375 675 375 575V470"/>
+        <path class="yht" style="--len:745;--d:0.70s;--t:0.51s" d="M375 575V800Q375 895 300 895Q232 895 240 838Q252 770 478 700"/>
+        <path class="yht" style="--len:445;--d:1.20s;--t:0.30s" d="M492 255V700"/>
+        <path class="yht" style="--len:555;--d:1.51s;--t:0.38s" d="M492 578Q492 470 582 470Q668 470 668 578V632Q668 700 728 700Q770 700 790 660"/>
+        <path class="yht" style="--len:397;--d:1.88s;--t:0.27s" d="M790 340V630Q790 700 852 700"/>
+        <path class="yht" style="--len:141;--d:2.15s;--t:0.10s" d="M728 482L866 452"/>
+        <g transform="translate(1018 362) rotate(-12) scale(.9)"><g class="yht-icon">
+          <path fill="url(#pad-renk)" d="M-52 -42H52Q84 -42 90 -6L98 32Q102 60 76 60Q60 60 49 42L39 25H-39L-49 42Q-60 60-76 60Q-102 60-98 32L-90 -6Q-84 -42-52 -42Z"/>
+          <path fill="#1E1B3F" d="M-58 -20h14v14h14v14h-14v14h-14v-14h-14v-14h14z"/>
+          <circle cx="40" cy="-10" r="9" fill="#1E1B3F"/><circle cx="60" cy="8" r="9" fill="#1E1B3F"/>
+        </g></g>
+      </svg>
+      <div class="studio-name">YaHaTu</div>
+      <div class="studio-sub" lang="en">Game Studio</div>
+    </div>
+  </template>
+</section>
+
 <!-- ============ GİRİŞ EKRANI ============ -->
 <section class="ekran giris" id="giris">
   <div class="g-arka"><img src="img/kapak.jpg" alt=""></div>
@@ -43,6 +79,8 @@
   <img class="g-lina" src="img/lina-boy.png" alt="">
   <img class="g-tosi" src="img/tosi-yan.png" alt="">
   <img class="g-kiskac" id="g-kiskac" src="img/kiskac.png" alt="">
+  <div class="g-balon" id="g-balon"></div>
+  <img class="g-palmiye" src="img/palmiye-on.png" alt="">
   <div class="g-dugmeler">
     <button class="gd ana" id="g-oyna">▶ Oyna</button>
     <button class="gd" id="g-film">🎬 Hikâyeyi izle</button>
@@ -61,7 +99,9 @@
   <canvas class="f-efekt" id="f-efekt"></canvas>
   <div class="f-simsek" id="f-simsek"></div>
   <div class="f-bant ust"></div><div class="f-bant alt"></div>
-  <div class="f-yazi" id="f-yazi"><span class="f-kim" id="f-kim"></span><p id="f-metin"></p><span class="f-ileri">dokun ›</span></div>
+  <div class="f-perde" id="f-perde"></div>
+  <div class="f-yazi" id="f-yazi"><img class="f-yuz" id="f-yuz" alt="" hidden><span class="f-kim" id="f-kim"></span><p id="f-metin"></p><span class="f-ileri">dokun ›</span></div>
+  <div class="f-son" id="f-son"><div class="f-son-ust">Code with Lina</div><div class="f-son-ad">Pusula Adası</div><div class="f-son-alt">Tosi'yi kodla, adanın sırrını çöz!</div></div>
   <div class="f-ilerleme" id="f-ilerleme"></div>
   <button class="f-atla" id="f-atla">Atla ⏭</button>
 </section>

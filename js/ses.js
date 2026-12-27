@@ -1,8 +1,9 @@
 /* Ses efektleri: WebAudio ile üretilen kısa efektler (konuşma değil).
-   Müzik: lisanslı parçalar seçilince MUZIK listesine eklenecek; şimdilik boş. */
+   Müzik: muzik/*.mp3 (yerelde ACE-Step ile üretildi); geçişlerde yumuşakça birbirine karışır. */
 window.SES = (() => {
   let ctx = null, acik = localStorage.getItem('pusula-ses') !== '0';
-  const MUZIK = {}; // ör. { giris: 'ses/giris.mp3', sahil: 'ses/sahil.mp3' }
+  const MUZIK = { kapak: 'muzik/kapak.mp3', harita: 'muzik/kapak.mp3', film: 'muzik/film.mp3', sahil: 'muzik/sahil.mp3', orman: 'muzik/orman.mp3', magara: 'muzik/magara.mp3' };
+  const SEVIYE = { film: .5, kapak: .45, harita: .4 }, VARSAYILAN = .32;
   let calan = null;
   const al = () => { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
   function ton(f, sure, { tip = 'sine', ses = .18, kay = 0, gec = 0 } = {}) {
@@ -37,16 +38,32 @@ window.SES = (() => {
     odul: () => [392, 523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, .6, { ses: .12, gec: i * .14 })),
     telsiz: () => { hisir(.25, { ses: .08, frekans: 2500 }); ton(1200, .08, { tip: 'square', ses: .04, gec: .22 }); },
   };
+  let calanAd = null, bekleyen = false;
+  function sondur(a, ms = 1200) {
+    if (!a) return;
+    const v0 = a.volume, t0 = performance.now();
+    const f = t => { const k = Math.min(1, (t - t0) / ms); a.volume = v0 * (1 - k); if (k < 1) requestAnimationFrame(f); else { a.pause(); a.src = ''; } };
+    requestAnimationFrame(f);
+  }
   function muzik(ad) {
-    if (calan) { calan.pause(); calan = null; }
+    if (ad === calanAd && calan && !calan.paused) return;
+    sondur(calan); calan = null; calanAd = ad;
     if (!acik || !MUZIK[ad]) return;
-    calan = new Audio(MUZIK[ad]); calan.loop = true; calan.volume = .35; calan.play().catch(() => {});
+    const a = new Audio(MUZIK[ad]), hedef = SEVIYE[ad] || VARSAYILAN;
+    a.loop = true; a.volume = 0; calan = a;
+    const yukselt = () => { const t0 = performance.now(); const f = t => { if (calan !== a) return; const k = Math.min(1, (t - t0) / 1500); a.volume = hedef * k; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    a.play().then(yukselt).catch(() => {
+      // tarayıcı otomatik çalmaya izin vermedi: ilk dokunuşta başlat
+      if (bekleyen) return; bekleyen = true;
+      const dene = () => { bekleyen = false; removeEventListener('pointerdown', dene, true); removeEventListener('keydown', dene, true); if (calan === a) a.play().then(yukselt).catch(() => {}); };
+      addEventListener('pointerdown', dene, true); addEventListener('keydown', dene, true);
+    });
   }
   return {
     calar: ad => { try { efekt[ad] && efekt[ad](); } catch (e) { /* ses yoksa sessiz geç */ } },
     yildiz: i => { try { efekt.yildiz(i); } catch (e) {} },
     muzik,
     get acik() { return acik; },
-    degistir() { acik = !acik; localStorage.setItem('pusula-ses', acik ? '1' : '0'); if (!acik && calan) calan.pause(); return acik; },
+    degistir() { acik = !acik; localStorage.setItem('pusula-ses', acik ? '1' : '0'); if (!acik) { sondur(calan, 300); calan = null; } else if (calanAd) { const ad = calanAd; calanAd = null; muzik(ad); } return acik; },
   };
 })();

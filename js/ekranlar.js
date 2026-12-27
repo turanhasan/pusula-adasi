@@ -21,6 +21,7 @@
     if (acilis) g.classList.add('acilis');
     $('g-perde').style.opacity = acilis ? '' : '0';
     girisKiskac(); girisParilti();
+    SES.muzik('kapak');
   }
   document.querySelectorAll('.g-ad span').forEach((s, i) => s.style.setProperty('--i', i));
   let gkZ = null;
@@ -33,7 +34,7 @@
       const W = innerWidth;
       if (bekle > t) { gkZ = requestAnimationFrame(adim); return; }
       x += yon * 1.6;
-      if (x > W * .42 && x < W * .42 + 2) bekle = t + 2200; // ortada durup el sallar
+      if (x > W * .42 && x < W * .42 + 2) { bekle = t + 2600; kiskacKonus(x); } // ortada durup konuşur
       if (x > W + 40) { yon = -1; bekle = t + 3000; }
       if (x < -200) { yon = 1; bekle = t + 4000; }
       if (t - son > 110) { i = (i + 1) % 4; k.src = kareler[i]; son = t; }
@@ -41,6 +42,13 @@
       gkZ = requestAnimationFrame(adim);
     };
     gkZ = requestAnimationFrame(adim);
+  }
+  const KISKAC_SOZ = ['Merhaba! Ben Kıskaç!', 'Hadi, Oyna\'ya bas!', 'Adada parçalar var!', 'Tosi seni bekliyor!', 'Yengeçler yan yürür!'];
+  let sozI = 0;
+  function kiskacKonus(x) {
+    const b = $('g-balon'); b.textContent = KISKAC_SOZ[sozI++ % KISKAC_SOZ.length];
+    b.style.left = (x + 20) + 'px'; b.classList.remove('gor'); void b.offsetWidth; b.classList.add('gor');
+    SES.calar('bip');
   }
   let gpZ = null;
   function girisParilti() {
@@ -176,5 +184,21 @@
   else if (h.startsWith('#oyun')) oyunaGir(+(h.split('-')[1] || 0), h.split('-')[2] === undefined ? undefined : +h.split('-')[2]);
   else if (h === '#film') filmOynat('giris', () => girisAc(false));
   else if (h === '#sahilsonu') filmOynat('sahilSonu', () => haritaAc('orman'));
-  else girisAc(true);
+  else kapiAc();
+
+  /* ---------- kapı: dokun (sesin açılması için) → YaHaTu Game Studio → açılış ---------- */
+  function kapiAc() {
+    const k = $('kapi'); k.hidden = false; goster('');
+    let gordu = false; try { gordu = !!sessionStorage.getItem('pusula-studyo'); } catch (e) {}
+    k.onclick = () => {
+      k.onclick = null; SES.calar('tik');
+      const bitir = () => { k.classList.add('bitti'); girisAc(true); setTimeout(() => { k.hidden = true; k.classList.remove('bitti', 'studyo'); }, 650); };
+      if (gordu) { bitir(); return; }
+      try { sessionStorage.setItem('pusula-studyo', '1'); } catch (e) {}
+      k.classList.add('studyo'); k.appendChild($('studio-sablon').content.cloneNode(true));
+      setTimeout(() => SES.calar('odul'), 2300);
+      const z = setTimeout(bitir, 4000);
+      k.onclick = () => { clearTimeout(z); k.onclick = null; bitir(); };
+    };
+  }
 })();

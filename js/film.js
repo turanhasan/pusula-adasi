@@ -1,32 +1,44 @@
-/* Hikâye filmi oynatıcı: resimli sahneler, yavaş kamera (Ken Burns), alt yazı, efektler.
+/* Hikâye filmi: hareketli çizgi roman. Her sahne bir resim + üstünde hareket eden katmanlar.
+   Her replik kamerayı kendi hedefine götürür: kam: [merkezX%, merkezY%, yakınlık].
+   Katman: { src | tur, x, y, w (sahnenin %'si), anim, gec (sn), z }.
+   Sahne: gecis 'karart' | 'beyaz' | 'kay' (varsayılan yumuşak geçiş), efekt [...], ses, son: 'baslik'.
    Konuşmalar şimdilik yazı; gerçek sesler kaydedilince her satıra ses: 'ses/...mp3' eklenecek. */
 window.FILMLER = {
   giris: [
-    { img: 'img/film/f1.jpg', kb: [[0, 0, 1.05], [-3, 1, 1.16]], efekt: ['parilti'], ses: 'dalga', yazilar: [
-      { kim: '', metin: 'Güneşli bir sabah Lina ve Babası küçük yelkenlileriyle denize açıldı.' },
-      { kim: 'lina', metin: 'Baba, bak! Deniz pırıl pırıl!' },
-      { kim: 'baba', metin: 'Bugün deniz tam bizim için, Lina. Dümen bende, gözcülük sende!' }] },
-    { img: 'img/film/f2.jpg', kb: [[2, 0, 1.18], [-2, -1, 1.06]], efekt: ['yagmur', 'simsek', 'sis'], ses: 'gok', yazilar: [
-      { kim: '', metin: 'Ama öğleden sonra gökyüzü karardı. Sis ve fırtına her yeri kapladı.' },
-      { kim: 'baba', metin: 'Sıkı tutun Lina! Dalgalar büyüyor!' }] },
-    { img: 'img/film/f3.jpg', kb: [[0, 0, 1.02], [0, 2, 1.14]], efekt: ['yagmur'], yazilar: [
-      { kim: 'lina', metin: 'Baba! Pusulam durmadan dönüyor! Hangi yöne gideceğiz?' },
-      { kim: '', metin: 'Bütün gece dalgalar tekneyi bilinmeyen bir yere sürükledi…' }] },
-    { img: 'img/film/f4.jpg', kb: [[-2, 0, 1.12], [2, 0, 1.03]], efekt: ['parilti', 'sis'], ses: 'dalga', yazilar: [
-      { kim: '', metin: 'Sabah olduğunda haritada olmayan bir adanın kıyısındaydılar.' },
-      { kim: 'baba', metin: 'Herkes iyi mi? Teknemiz biraz yaralanmış ama onu onarabilirim.' },
-      { kim: 'lina', metin: 'Baba, şuraya bak! Kumda bir şey parlıyor!' }] },
-    { img: 'img/kapak.jpg', kb: [[0, 0, 1.04], [-1, 2, 1.18]], efekt: ['parilti'], yazilar: [
-      { kim: '', metin: 'Kumun altından pirinç bir kabuk çıktı. Bu eski bir robot kaplumbağaydı!' },
-      { kim: 'tosi', metin: 'Bip… bip?' },
-      { kim: 'lina', metin: 'Merhaba küçük kaplumbağa! Sana Tosi diyeceğim.' }] },
-    { img: 'img/film/f5.jpg', kb: [[0, 0, 1.16], [0, 0, 1.02]], efekt: ['parilti'], yazilar: [
-      { kim: '', metin: 'Tosi\'nin sırtı, adanın büyük pusulasıydı. Ama fırtına dört parçasını adanın dört bir yanına savurmuştu.' },
-      { kim: '', metin: 'Parçalar olmadan Tosi yolu bilemez. Yalnızca kendi önünü bilir: ileri git, sağa dön, sola dön.' }] },
-    { img: 'img/film/f6.jpg', kb: [[1, 0, 1.03], [-1, 1, 1.14]], efekt: ['parilti'], ses: 'telsiz', yazilar: [
-      { kim: 'baba', metin: 'Ben tekneyi onarırken sen Tosi\'yle parçaları bul. Bu telsizle hep konuşuruz.' },
-      { kim: 'lina', metin: 'Tamam baba! Pusula tamamlanınca sis dağılır, eve dönüş yolunu görürüz!' },
-      { kim: '', metin: 'Ve macera başladı…' }] },
+    { img: 'img/film/f1.jpg', kam0: [50, 50, 1.08], efekt: ['parilti', 'sallan', 'marti'], ses: 'dalga', yazilar: [
+      { kim: '', metin: 'Güneşli bir sabah Lina ve Babası küçük yelkenlileriyle denize açıldı.', kam: [55, 45, 1.02] },
+      { kim: 'lina', metin: 'Baba, bak! Deniz pırıl pırıl!', kam: [30, 40, 1.35] },
+      { kim: 'baba', metin: 'Bugün deniz tam bizim için, Lina. Dümen bende, gözcülük sende!', kam: [62, 42, 1.32] }] },
+    { img: 'img/film/f2-plaka.jpg', yedek: 'img/film/f2.jpg', gecis: 'karart', kam0: [50, 40, 1.2], efekt: ['yagmur', 'simsek', 'sis', 'sars'], ses: 'gok',
+      katman: [{ src: 'img/tekne.png', x: 52, y: 62, w: 24, anim: 'k-firtina' }, { tur: 'kopuk', x: 50, y: 88, w: 120, anim: 'k-kopuk' }], yazilar: [
+      { kim: '', metin: 'Ama öğleden sonra gökyüzü karardı. Sis ve fırtına her yeri kapladı.', kam: [50, 45, 1.05] },
+      { kim: 'baba', metin: 'Sıkı tutun Lina! Dalgalar büyüyor!', kam: [52, 60, 1.45] }] },
+    { img: 'img/film/f3.jpg', kam0: [50, 50, 1.04], efekt: ['yagmur', 'sallan'], katman: [{ tur: 'girdap', x: 49, y: 47, w: 16, anim: 'k-girdap' }], yazilar: [
+      { kim: 'lina', metin: 'Baba! Pusulam durmadan dönüyor! Hangi yöne gideceğiz?', kam: [47, 48, 1.5] },
+      { kim: '', metin: 'Bütün gece dalgalar tekneyi bilinmeyen bir yere sürükledi…', kam: [50, 40, 1.0] }] },
+    { img: 'img/film/f4.jpg', gecis: 'beyaz', kam0: [50, 50, 1.15], efekt: ['parilti', 'sis', 'marti'], ses: 'dalga',
+      katman: [{ tur: 'yildiz', x: 53, y: 82, w: 7, anim: 'k-parla', gec: 6 }], yazilar: [
+      { kim: '', metin: 'Sabah olduğunda haritada olmayan bir adanın kıyısındaydılar.', kam: [50, 45, 1.02] },
+      { kim: 'baba', metin: 'Herkes iyi mi? Teknemiz biraz yaralanmış ama onu onarabilirim.', kam: [80, 45, 1.4] },
+      { kim: 'lina', metin: 'Baba, şuraya bak! Kumda bir şey parlıyor!', kam: [38, 62, 1.35] }] },
+    { img: 'img/film/parilti.jpg', gecis: 'kay', kam0: [50, 50, 1.02], efekt: ['parilti'], ses: 'cam',
+      katman: [{ tur: 'yildiz', x: 50, y: 52, w: 14, anim: 'k-parla' }], yazilar: [
+      { kim: '', metin: 'Lina kumu yavaşça eşeledi. Altından pırıl pırıl pirinç bir kabuk çıktı!', kam: [50, 55, 1.25] }] },
+    { img: 'img/film/uyanis.jpg', kam0: [50, 50, 1.25], efekt: ['parilti'],
+      katman: [{ tur: 'isik', x: 48, y: 42, w: 34 }], yazilar: [
+      { kim: '', metin: 'Bu eski bir robot kaplumbağaydı! Fırtınadan beri kumun altında uyuyordu.', kam: [50, 50, 1.05] },
+      { kim: 'tosi', metin: 'Bip… bip?', olay: 'isik', kam: [40, 48, 1.5] },
+      { kim: 'lina', metin: 'Merhaba küçük kaplumbağa! Sana Tosi diyeceğim.', kam: [66, 38, 1.4] }] },
+    { img: 'img/film/f5.jpg', gecis: 'karart', kam0: [50, 55, 1.2], efekt: ['parilti', 'simsek'],
+      katman: [0, 1, 2, 3].map(i => ({ src: 'img/parca.png', x: 50, y: 58, w: 6, anim: 'k-savrul k-s' + i, gec: 1.2 + i * .35 })), yazilar: [
+      { kim: '', metin: 'Tosi\'nin sırtı, adanın büyük pusulasıydı. Ama fırtına dört parçasını adanın dört bir yanına savurmuştu.', kam: [50, 50, 1.0] },
+      { kim: '', metin: 'Parçalar olmadan Tosi yolu bilemez. Yalnızca kendi önünü bilir: ileri git, sağa dön, sola dön.', kam: [50, 60, 1.18] }] },
+    { img: 'img/film/f6.jpg', kam0: [50, 50, 1.05], efekt: ['parilti'], ses: 'telsiz',
+      katman: [{ tur: 'dalga', x: 69, y: 30, w: 12, anim: 'k-telsiz' }], yazilar: [
+      { kim: 'baba', metin: 'Ben tekneyi onarırken sen Tosi\'yle parçaları bul. Bu telsizle hep konuşuruz.', kam: [72, 42, 1.3] },
+      { kim: 'lina', metin: 'Tamam baba! Pusula tamamlanınca sis dağılır, eve dönüş yolunu görürüz!', kam: [28, 45, 1.3] }] },
+    { img: 'img/film/yola-cikis.jpg', yedek: 'img/kapak.jpg', gecis: 'beyaz', kam0: [50, 60, 1.3], efekt: ['parilti', 'marti'], son: 'baslik', yazilar: [
+      { kim: '', metin: 'Ve macera başladı…', kam: [50, 45, 1.0] }] },
   ],
   sahilSonu: [
     { img: 'img/film/o1.jpg', kb: [[0, 0, 1.04], [0, 1, 1.16]], efekt: ['parilti'], ses: 'odul', yazilar: [
@@ -63,14 +75,44 @@ window.FILMLER = {
   ],
 };
 
+
 window.FILM = (() => {
   const $ = id => document.getElementById(id);
+  const ADLAR = { lina: 'Lina', baba: 'Baba', kiskac: 'Kıskaç', tosi: 'Tosi', hubu: 'Hubu' };
+  const YUZLER = { lina: 'img/lina.png', baba: 'img/baba.png', tosi: 'img/tosi.png', kiskac: 'img/kiskac.png' };
   let sahneler = [], si = 0, yi = 0, bitti = null, zaman = null, efektler = [], parcacik = [], cizen = null, simsekZ = null;
-  const sure = m => Math.max(3800, m.length * 62 + 1900);
+  let kamEl = null, kamAnim = null, yaziZ = null, yaziyor = false, sonKart = false;
+  const sure = m => Math.max(2600, m.length * 55 + 1500);
+  const uyku = ms => new Promise(r => setTimeout(r, ms));
+
+  // kamera: [merkezX, merkezY, yakınlık] → transform (kenar görünmesin diye sınırlı)
+  function kamDonustur([cx, cy, s]) {
+    const sin = (s - 1) * 50;
+    const tx = Math.max(-sin, Math.min(sin, -(cx - 50) * s)), ty = Math.max(-sin, Math.min(sin, -(cy - 50) * s));
+    return `translate(${tx}%,${ty}%) scale(${s})`;
+  }
+  function kameraGit(hedef, ms) {
+    if (!kamEl || !hedef) return;
+    const simdi = getComputedStyle(kamEl).transform;
+    if (kamAnim) { kamAnim.cancel(); kamAnim = null; }
+    kamAnim = kamEl.animate([{ transform: simdi === 'none' ? kamDonustur([50, 50, 1]) : simdi }, { transform: kamDonustur(hedef) }],
+      { duration: ms, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' });
+  }
+
+  function katmanYap(k) {
+    let el;
+    if (k.src) { el = new Image(); el.src = k.src; el.onerror = () => el.remove(); }
+    else { el = document.createElement('div'); el.className = 'f-' + k.tur; if (k.tur === 'dalga') el.innerHTML = '<i></i><i></i><i></i>'; }
+    el.classList.add('f-katman', ...(k.anim || '').split(' ').filter(Boolean));
+    el.style.left = k.x + '%'; el.style.top = k.y + '%'; el.style.width = k.w + '%';
+    if (k.gec) el.style.animationDelay = k.gec + 's';
+    if (k.z) el.style.zIndex = k.z;
+    return el;
+  }
 
   function oynat(liste, sonra) {
-    sahneler = liste; si = 0; yi = -1; bitti = sonra;
-    $('film').hidden = false; $('f-sahne').innerHTML = '';
+    sahneler = liste; si = 0; yi = -1; bitti = sonra; sonKart = false;
+    $('film').hidden = false; $('f-sahne').innerHTML = ''; $('f-son').classList.remove('gor');
     $('f-ilerleme').innerHTML = liste.map(() => '<i></i>').join('');
     efektBasla();
     sahneGoster(0);
@@ -79,36 +121,87 @@ window.FILM = (() => {
     si = i; yi = -1;
     const s = sahneler[i];
     [...$('f-ilerleme').children].forEach((e, k) => e.classList.toggle('on', k <= i));
-    const kare = document.createElement('div'); kare.className = 'f-kare';
-    const img = new Image(); img.src = s.img; kare.appendChild(img); $('f-sahne').appendChild(kare);
-    const [a, b] = s.kb, top = s.yazilar.reduce((t, y) => t + sure(y.metin), 0) + 1500;
-    img.animate([{ transform: `translate(${a[0]}%,${a[1]}%) scale(${a[2]})` }, { transform: `translate(${b[0]}%,${b[1]}%) scale(${b[2]})` }],
-      { duration: top * 1.3, easing: 'ease-in-out', fill: 'forwards' });
-    requestAnimationFrame(() => requestAnimationFrame(() => kare.classList.add('gor')));
-    const eskiler = [...$('f-sahne').children].slice(0, -1); setTimeout(() => eskiler.forEach(e => e.remove()), 1400);
-    efektler = s.efekt || [];
-    if (s.ses) SES.calar(s.ses);
-    clearInterval(simsekZ);
-    if (efektler.includes('simsek')) { const c = () => { $('f-simsek').classList.remove('cak'); void $('f-simsek').offsetWidth; $('f-simsek').classList.add('cak'); setTimeout(() => SES.calar('gok'), 300); }; setTimeout(c, 900); simsekZ = setInterval(c, 4200); }
-    $('f-yazi').classList.remove('gor');
-    clearTimeout(zaman); zaman = setTimeout(sonrakiYazi, 1100);
+    const gecis = s.gecis || '';
+    const perde = $('f-perde');
+    perde.className = 'f-perde' + (gecis === 'karart' ? ' kara' : gecis === 'beyaz' ? ' beyaz' : '');
+    const kur = () => {
+      const kare = document.createElement('div'); kare.className = 'f-kare' + (gecis === 'kay' ? ' kay' : '');
+      const kam = document.createElement('div'); kam.className = 'f-kam';
+      const sal = document.createElement('div'); sal.className = 'f-sal' + ((s.efekt || []).includes('sallan') ? ' sallan' : '');
+      const img = new Image(); img.src = s.img;
+      if (s.yedek) img.onerror = () => { img.onerror = null; img.src = s.yedek; };
+      sal.appendChild(img);
+      (s.katman || []).forEach(k => sal.appendChild(katmanYap(k)));
+      if ((s.efekt || []).includes('marti')) { const m = document.createElement('div'); m.className = 'f-martilar'; m.innerHTML = '<i></i><i></i><i></i>'; sal.appendChild(m); }
+      kam.appendChild(sal); kare.appendChild(kam); $('f-sahne').appendChild(kare);
+      kamEl = kam; kamAnim = null;
+      kam.style.transform = kamDonustur(s.kam0 || (s.kb ? [50 - s.kb[0][0], 50 - s.kb[0][1], s.kb[0][2]] : [50, 50, 1.05]));
+      requestAnimationFrame(() => requestAnimationFrame(() => kare.classList.add('gor')));
+      const eskiler = [...$('f-sahne').children].slice(0, -1); setTimeout(() => eskiler.forEach(e => e.remove()), 1400);
+      efektler = s.efekt || [];
+      if (s.ses) SES.calar(s.ses);
+      clearInterval(simsekZ);
+      if (efektler.includes('simsek')) {
+        const c = () => {
+          $('f-simsek').classList.remove('cak'); void $('f-simsek').offsetWidth; $('f-simsek').classList.add('cak');
+          if (efektler.includes('sars')) { $('f-sahne').classList.remove('sars'); void $('f-sahne').offsetWidth; $('f-sahne').classList.add('sars'); }
+          setTimeout(() => SES.calar('gok'), 300);
+        };
+        setTimeout(c, 900); simsekZ = setInterval(c, 4200);
+      }
+      $('f-yazi').classList.remove('gor');
+      clearTimeout(zaman); zaman = setTimeout(sonrakiYazi, 900);
+    };
+    if (gecis === 'karart' || gecis === 'beyaz') { perde.classList.add('kapan'); setTimeout(() => { kur(); perde.classList.remove('kapan'); }, i === 0 ? 0 : 750); }
+    else kur();
   }
+  function yaz(metin, bitince) {
+    const p = $('f-metin'); clearInterval(yaziZ); yaziyor = true;
+    let n = 0; p.textContent = '';
+    p.dataset.tam = metin;
+    yaziZ = setInterval(() => {
+      n += 1; p.textContent = metin.slice(0, n);
+      if (n >= metin.length) { clearInterval(yaziZ); yaziyor = false; bitince(); }
+    }, 26);
+  }
+  function yaziyiTamamla() { clearInterval(yaziZ); yaziyor = false; $('f-metin').textContent = $('f-metin').dataset.tam || ''; }
   function sonrakiYazi() {
+    if (sonKart) { bitir(); return; }
     const s = sahneler[si];
     yi++;
-    if (yi >= s.yazilar.length) { if (si + 1 < sahneler.length) sahneGoster(si + 1); else bitir(); return; }
-    const y = s.yazilar[yi], ad = { lina: 'Lina', baba: 'Baba', kiskac: 'Kıskaç', tosi: 'Tosi', hubu: 'Hubu' }[y.kim] || '';
-    $('f-kim').textContent = ad; $('f-kim').className = 'f-kim ' + y.kim;
-    $('f-metin').textContent = y.metin;
+    if (yi >= s.yazilar.length) {
+      if (si + 1 < sahneler.length) sahneGoster(si + 1);
+      else if (s.son === 'baslik') baslikKarti();
+      else bitir();
+      return;
+    }
+    const y = s.yazilar[yi], ad = ADLAR[y.kim] || '';
+    $('f-kim').textContent = ad; $('f-kim').className = 'f-kim k-' + (y.kim || 'yok');
+    const yuz = $('f-yuz'); if (YUZLER[y.kim]) { yuz.src = YUZLER[y.kim]; yuz.hidden = false; } else yuz.hidden = true;
+    $('f-yazi').classList.toggle('anlatici', !ad);
     $('f-yazi').classList.remove('gor'); void $('f-yazi').offsetWidth; $('f-yazi').classList.add('gor');
+    const ms = sure(y.metin);
+    if (y.kam) kameraGit(y.kam, Math.min(ms * 1.1, 6000));
+    else if (yi === 0 && s.kb) kameraGit([50 - s.kb[1][0], 50 - s.kb[1][1], s.kb[1][2]], s.yazilar.reduce((t, x) => t + sure(x.metin), 0) * 1.2);
+    if (y.olay === 'isik') { const k = document.querySelector('.f-kare:last-child .f-isik'); if (k) { k.classList.remove('yan'); void k.offsetWidth; k.classList.add('yan'); } }
     if (y.kim === 'tosi') SES.calar('bip'); else if (y.kim === 'baba' && s.ses === 'telsiz') SES.calar('telsiz');
-    clearTimeout(zaman); zaman = setTimeout(sonrakiYazi, sure(y.metin));
+    clearTimeout(zaman);
+    yaz(y.metin, () => { clearTimeout(zaman); zaman = setTimeout(sonrakiYazi, ms - Math.min(ms - 1200, y.metin.length * 26)); });
+  }
+  function baslikKarti() {
+    sonKart = true;
+    $('f-yazi').classList.remove('gor');
+    $('f-son').classList.add('gor'); SES.calar('odul');
+    clearTimeout(zaman); zaman = setTimeout(bitir, 5200);
   }
   function bitir() {
-    clearTimeout(zaman); clearInterval(simsekZ); cancelAnimationFrame(cizen); cizen = null;
-    $('film').hidden = true; $('f-sahne').innerHTML = '';
+    clearTimeout(zaman); clearInterval(simsekZ); clearInterval(yaziZ); cancelAnimationFrame(cizen); cizen = null;
+    if (kamAnim) kamAnim.cancel(); kamAnim = null; kamEl = null; sonKart = false;
+    $('film').hidden = true; $('f-sahne').innerHTML = ''; $('f-son').classList.remove('gor');
     const b = bitti; bitti = null; if (b) b();
   }
+  function ileri() { if (yaziyor) { yaziyiTamamla(); clearTimeout(zaman); zaman = setTimeout(sonrakiYazi, 2200); } else sonrakiYazi(); }
+
   // efekt katmanı: yağmur, parıltı, sis, yeşil ışık
   function efektBasla() {
     const cv = $('f-efekt'), g = cv.getContext('2d');
@@ -125,7 +218,7 @@ window.FILM = (() => {
       }
       if (efektler.includes('yagmur')) {
         g.strokeStyle = 'rgba(210,225,240,.55)'; g.lineWidth = 1.6; g.beginPath();
-        for (let i = 0; i < 260; i++) {
+        for (let i = 0; i < 300; i++) {
           const x = (i * 137.5 + t * .35) % (W + 200) - 100, y = (i * 91.3 + t * 1.6) % (H + 60) - 30;
           g.moveTo(x, y); g.lineTo(x - 9, y + 26);
         }
@@ -146,9 +239,9 @@ window.FILM = (() => {
     cancelAnimationFrame(cizen); cizen = requestAnimationFrame(ciz);
   }
   addEventListener('DOMContentLoaded', () => {
-    $('film').addEventListener('click', e => { if (e.target.id === 'f-atla') return; SES.calar('tik'); sonrakiYazi(); });
+    $('film').addEventListener('click', e => { if (e.target.id === 'f-atla') return; SES.calar('tik'); ileri(); });
     $('f-atla').addEventListener('click', e => { e.stopPropagation(); bitir(); });
-    addEventListener('keydown', e => { if ($('film').hidden) return; if (e.key === 'Escape') bitir(); else if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') sonrakiYazi(); });
+    addEventListener('keydown', e => { if ($('film').hidden) return; if (e.key === 'Escape') bitir(); else if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') ileri(); });
   });
-  return { oynat, bitir };
+  return { oynat, bitir, get durum() { return { si, yi, sonKart }; } };
 })();
